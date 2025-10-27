@@ -1,0 +1,119 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <!-- 侧边栏 -->
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <div class="rounded-circle bg-primary text-white w-24 h-24 flex items-center justify-center mx-auto">
+                            <span class="h2">{{ user.first_name|default:user.username|first|upper }}</span>
+                        </div>
+                    </div>
+                    <h3 class="h5 mb-1">{{ user.first_name|default:user.username }}</h3>
+                    <p class="text-muted text-sm mb-3">{{ user.username }}</p>
+                    <p class="text-muted text-sm">{{ user.email|default:"未设置邮箱" }}</p>
+                </div>
+                <div class="list-group">
+                    <a href="{% url 'user_profile' %}" class="list-group-item list-group-item-action active">个人信息</a>
+                    <a href="{% url 'user_profile' %}?tab=entries" class="list-group-item list-group-item-action">我的词条</a>
+                    <a href="{% url 'user_profile' %}?tab=contributions" class="list-group-item list-group-item-action">我的贡献</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="col-md-9">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">个人信息</h2>
+                </div>
+                <div class="card-body">
+                    <!-- 显示消息 -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="mb-4">
+                        <h3 class="h6 text-muted">基本信息</h3>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <p><strong>用户名：</strong>{{ user.username }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>注册时间：</strong>{{ user.date_joined|date:"Y-m-d H:i:s" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>姓名：</strong>{{ user.first_name|default:"未设置" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>邮箱：</strong>{{ user.email|default:"未设置" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 切换显示内容 -->
+                    {% if request.GET.tab == 'entries' or not request.GET.tab %}
+                    <div>
+                        <h3 class="h6 text-muted">我创建的词条</h3>
+                        {% if user_entries %}
+                        <div class="mt-2">
+                            {% for entry in user_entries %}
+                            <div class="border-bottom pb-2 mb-2">
+                                <h4 class="h6 mb-1"><a href="{% url 'entry_detail' entry.id %}">{{ entry.title }}</a></h4>
+                                <p class="text-sm text-muted">
+                                    创建于 {{ entry.created_at|date:"Y-m-d H:i:s" }} | 
+                                    最后更新于 {{ entry.updated_at|date:"Y-m-d H:i:s" }} | 
+                                    浏览量: {{ entry.views }} | 
+                                    <a href="{% url 'entry_update' entry.id %}">编辑</a>
+                                </p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- 分页 - 用户创建的词条 -->
+                        {% include 'encyclopedia/pagination.html' with paginator=created_paginator page_obj=created_page_obj %}
+                        
+                        {% else %}
+                        <p class="text-muted mt-2">您还没有创建任何词条</p>
+                        <a href="{% url 'entry_create' %}" class="btn btn-sm btn-primary mt-1">创建词条</a>
+                        {% endif %}
+                    </div>
+                    {% elif request.GET.tab == 'contributions' %}
+                    <div>
+                        <h3 class="h6 text-muted">我贡献的词条</h3>
+                        {% if contributed_entries %}
+                        <div class="mt-2">
+                            {% for entry in contributed_entries %}
+                            <div class="border-bottom pb-2 mb-2">
+                                <h4 class="h6 mb-1"><a href="{% url 'entry_detail' entry.id %}">{{ entry.title }}</a></h4>
+                                <p class="text-sm text-muted">
+                                    作者: {{ entry.author.username }} | 
+                                    最后更新于 {{ entry.updated_at|date:"Y-m-d H:i:s" }} | 
+                                    浏览量: {{ entry.views }} | 
+                                    <a href="{% url 'entry_update' entry.id %}">编辑</a>
+                                </p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- 分页 - 用户编辑的词条 -->
+                        {% include 'encyclopedia/pagination.html' with paginator=edited_paginator page_obj=edited_page_obj %}
+                        
+                        {% else %}
+                        <p class="text-muted mt-2">您还没有贡献任何词条</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

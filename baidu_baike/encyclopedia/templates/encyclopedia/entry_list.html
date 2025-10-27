@@ -1,0 +1,95 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block title %}{% if title %}{{ title }} - {% endif %}百度百科简易版{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 分类侧边栏 -->
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">分类</h5>
+            </div>
+            <div class="list-group">
+                {% for category in categories %}
+                    <a href="{% url 'category_entries' category.id %}" class="list-group-item list-group-item-action">
+                        {{ category.name }}
+                        <span class="badge bg-secondary float-end">{{ category.entries.count }}</span>
+                    </a>
+                {% empty %}
+                    <div class="list-group-item">暂无分类</div>
+                {% endfor %}
+            </div>
+        </div>
+        <!-- 快捷链接 -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">快捷链接</h5>
+            </div>
+            <div class="list-group">
+                <a href="{% url 'popular_entries' %}" class="list-group-item list-group-item-action">热门词条</a>
+                <a href="{% url 'recent_updates' %}" class="list-group-item list-group-item-action">最近更新</a>
+                <a href="{% url 'advanced_filter' %}" class="list-group-item list-group-item-action">高级筛选</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 词条列表 -->
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>{% if title %}{{ title }}{% else %}所有词条{% endif %}</h2>
+            {% if not title %}
+                <a href="{% url 'entry_create' %}" class="btn btn-primary">创建词条</a>
+            {% endif %}
+        </div>
+        {% if entries %}
+            <div class="list-group">
+                {% for entry in entries %}
+                    <div class="list-group-item {% if not forloop.last %}border-bottom{% endif %}">
+                        <div class="d-flex w-100 justify-content-between align-items-start">
+                            <h5 class="mb-1">
+                                <a href="{% url 'entry_detail' entry.id %}" class="text-decoration-none">{{ entry.title }}</a>
+                            </h5>
+                            <span class="badge {% if entry.status == 'published' %}bg-success{% elif entry.status == 'draft' %}bg-secondary{% else %}bg-warning{% endif %} text-white">
+                                {{ entry.get_status_display|default:'' }}
+                            </span>
+                        </div>
+                        {% if entry.summary %}
+                            <p class="mb-2 text-muted">{{ entry.summary }}</p>
+                        {% else %}
+                            <p class="mb-2 text-muted">{{ entry.content|truncatechars:100 }}</p>
+                        {% endif %}
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="badge bg-info text-dark">
+                                <a href="{% url 'category_entries' entry.category.id %}" class="text-dark text-decoration-none">
+                                    {{ entry.category.name }}
+                                </a>
+                            </span>
+                            {% if entry.tags.all %}
+                                {% for tag in entry.tags.all %}
+                                    <span class="badge bg-secondary">
+                                        <a href="{% url 'tag_entries' tag.id %}" class="text-white text-decoration-none">
+                                            {{ tag.name }}
+                                        </a>
+                                    </span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="text-sm text-muted d-flex justify-content-between">
+                            <span>浏览: {{ entry.view_count }}</span>
+                            <span>更新于: {{ entry.updated_at|date:'Y-m-d H:i' }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <!-- 分页 -->
+            {% include 'encyclopedia/pagination.html' %}
+        {% else %}
+            <div class="alert alert-info">
+                暂无词条，请<a href="{% url 'entry_create' %}" class="alert-link">创建第一个词条</a>。
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

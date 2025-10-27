@@ -1,0 +1,20 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block title %}删除标签 - 百度百科{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">确认删除标签</h1>
+    <div class="card">
+        <div class="card-body">
+            <p>您确定要删除标签 <strong>{{ tag.name }}</strong> 吗？</p>
+            <p class="text-danger">此操作无法撤销！</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger mt-3">确认删除</button>
+                <a href="{% url 'tag_list' %}" class="btn btn-secondary mt-3 ml-2">取消</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

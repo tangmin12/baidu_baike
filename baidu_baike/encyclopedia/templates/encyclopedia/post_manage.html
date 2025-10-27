@@ -1,0 +1,71 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block title %}管理帖子 - 百度百科{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="mb-0">我的帖子</h2>
+                        <a href="{% url 'post_create' %}" class="btn btn-light">发布新帖子</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if posts %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>标题</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>浏览量</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for post in posts %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'post_detail' post.id %}" class="text-decoration-none text-primary">
+                                            {{ post.title }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if post.status == 'published' %}
+                                        <span class="badge bg-success">已发布</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">草稿</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ post.created_at|date:"Y-m-d H:i" }}</td>
+                                    <td>{{ post.views }}</td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'post_edit' post.id %}" class="btn btn-sm btn-warning">编辑</a>
+                                            <a href="{% url 'post_delete' post.id %}" class="btn btn-sm btn-danger">删除</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    {% include 'encyclopedia/pagination.html' %}
+                    {% else %}
+                    <div class="alert alert-info text-center">
+                        <p class="mb-0">您还没有发布过任何帖子</p>
+                        <a href="{% url 'post_create' %}" class="btn btn-primary mt-2">发布第一篇帖子</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block title %}标签列表 - 百度百科{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>所有标签</h1>
+        <a href="{% url 'tag_create' %}" class="btn btn-success">创建标签</a>
+    </div>
+    
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row">
+                {% for tag in tags %}
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ tag.name }}</h5>
+                            <p class="card-text">词条数量: {{ tag.entry_count }}</p>
+                            <div class="d-flex">
+                                <a href="{% url 'tag_entries' tag.id %}" class="btn btn-primary mr-2">查看词条</a>
+                                <a href="{% url 'tag_update' tag.id %}" class="btn btn-warning mr-2">编辑</a>
+                                <a href="{% url 'tag_delete' tag.id %}" class="btn btn-danger">删除</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">暂无标签，请创建新标签。</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

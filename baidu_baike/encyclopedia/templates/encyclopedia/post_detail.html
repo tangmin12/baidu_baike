@@ -1,0 +1,67 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block title %}{{ post.title }} - 百度百科{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="mb-0">{{ post.title }}</h1>
+                </div>
+                <div class="card-body">
+                    <!-- 帖子元信息 -->
+                    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                        <div>
+                            <span class="badge bg-secondary">作者: {{ post.author.username }}</span>
+                            <span class="badge bg-info mx-2">发布时间: {{ post.published_at|date:"Y-m-d H:i" }}</span>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <span class="text-muted"><i class="bi bi-eye"></i> {{ post.views }}</span>
+                            <span class="text-muted"><i class="bi bi-heart"></i> {{ post.likes }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 帖子内容 -->
+                    <div class="post-content">
+                        {{ post.content|linebreaksbr }}
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div class="mt-4">
+                        {% if user == post.author %}
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'post_edit' post.id %}" class="btn btn-warning">编辑帖子</a>
+                            <a href="{% url 'post_delete' post.id %}" class="btn btn-danger">删除帖子</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 返回列表按钮 -->
+            <div class="mt-4">
+                <a href="{% url 'post_list' %}" class="btn btn-secondary">返回帖子列表</a>
+            </div>
+        </div>
+        
+        <!-- 侧边栏 -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">相关操作</h4>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'post_list' %}" class="btn btn-secondary w-100 mb-2">查看所有帖子</a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'post_create' %}" class="btn btn-primary w-100">发布新帖子</a>
+                    {% else %}
+                    <a href="{% url 'user_login' %}" class="btn btn-primary w-100">登录后发布</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block title %}编辑历史 - {{ entry.title }} - 百度百科{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="mb-4">
+        <a href="{% url 'entry_detail' entry.id %}" class="btn btn-secondary">返回词条</a>
+    </div>
+    
+    <h1 class="mb-4">{{ entry.title }} 的编辑历史</h1>
+    
+    {% if history %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>编辑时间</th>
+                    <th>编辑者</th>
+                    <th>编辑原因</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in history %}
+                <tr>
+                    <td>{{ record.created_at|date:'Y-m-d H:i:s' }}</td>
+                    <td>{{ record.editor.username|default:'未知' }}</td>
+                    <td>{{ record.edit_reason|default:'无' }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#historyModal" data-id="{{ record.id }}">
+                            查看详情
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- 分页 -->
+    {% include 'encyclopedia/pagination.html' %}
+    
+    <!-- 历史详情模态框 -->
+    <div class="modal fade" id="historyModal" tabindex="-1" role="dialog" aria-labelledby="historyModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyModalLabel">历史版本详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- 动态加载内容 -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <div class="alert alert-info">暂无编辑历史记录</div>
+    {% endif %}
+</div>
+
+<script>
+// 模态框显示时加载历史详情
+var historyModal = document.getElementById('historyModal');
+historyModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    var recordId = button.getAttribute('data-id');
+    var modalBody = historyModal.querySelector('.modal-body');
+    
+    // 这里可以通过AJAX加载详细内容
+    // 由于是演示，这里简单显示提示
+    modalBody.innerHTML = '<p>历史记录ID: ' + recordId + '</p><p>完整的历史详情查看功能需要通过AJAX实现。</p>';
+});
+</script>
+{% endblock %}

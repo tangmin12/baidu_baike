@@ -1,0 +1,52 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block title %}{{ tag.name }} - 百度百科{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>标签: {{ tag.name }}</h1>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    分类导航
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        {% for category in categories %}
+                        <li class="list-group-item">
+                            <a href="{% url 'category_entries' category.id %}">{{ category.name }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    相关词条 (共 {{ entries.count }} 个)
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        {% for entry in entries %}
+                        <li class="list-group-item">
+                            <a href="{% url 'entry_detail' entry.id %}">{{ entry.title }}</a>
+                            <div class="text-muted text-sm mt-1">
+                                <span class="mr-3">{{ entry.category.name }}</span>
+                                <span>{{ entry.updated_at }}</span>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item">暂无相关词条</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 分页 -->
+    {% include 'encyclopedia/pagination.html' %}
+</div>
+{% endblock %}
